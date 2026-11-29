@@ -1,6 +1,0 @@
-@GestorCursos.API_HostAddress = http://localhost:5106
-
-GET {{GestorCursos.API_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###

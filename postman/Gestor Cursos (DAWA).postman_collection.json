@@ -1,0 +1,274 @@
+{
+  "info": {
+    "_postman_id": "b0fa03fc-b7c0-45bc-aadf-9f6740497fde",
+    "name": "Gestor Cursos (DAWA)",
+    "description": "Pruebas de la API de cursos (ASP.NET Core). Requiere que el backend esté corriendo en http://localhost:5106. Ejecutar en orden: la carpeta crea un curso, lo modifica y lo elimina, sin tocar los cursos de ejemplo (ids 1 a 3).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60470397"
+  },
+  "item": [
+    {
+      "name": "Cursos",
+      "item": [
+        {
+          "name": "GET todos los cursos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Devuelve una lista con al menos 3 cursos', () => {",
+                  "  const cursos = pm.response.json();",
+                  "  pm.expect(cursos).to.be.an('array');",
+                  "  pm.expect(cursos.length).to.be.at.least(3);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/cursos"
+          },
+          "response": []
+        },
+        {
+          "name": "GET curso por id (1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('El curso tiene id 1 y campos completos', () => {",
+                  "  const curso = pm.response.json();",
+                  "  pm.expect(curso.id).to.eql(1);",
+                  "  pm.expect(curso).to.have.all.keys('id', 'nombre', 'docente', 'activo');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/cursos/1"
+          },
+          "response": []
+        },
+        {
+          "name": "GET curso inexistente (99)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Mensaje de curso no encontrado', () => {",
+                  "  pm.expect(pm.response.json().mensaje).to.eql('Curso no encontrado');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/cursos/99"
+          },
+          "response": []
+        },
+        {
+          "name": "POST crear curso",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('El curso creado recibe un id y se guarda para las siguientes pruebas', () => {",
+                  "  const curso = pm.response.json();",
+                  "  pm.expect(curso.id).to.be.a('number');",
+                  "  pm.expect(curso.nombre).to.eql('Programación Móvil');",
+                  "  pm.collectionVariables.set('cursoNuevoId', curso.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Programación Móvil\",\n  \"docente\": \"Ing. Ejemplo\",\n  \"activo\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/cursos"
+          },
+          "response": []
+        },
+        {
+          "name": "POST curso sin nombre (validación)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensaje de nombre obligatorio', () => {",
+                  "  pm.expect(pm.response.json().mensaje).to.eql('El nombre del curso es obligatorio.');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"\",\n  \"docente\": \"Ing. Ejemplo\",\n  \"activo\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/cursos"
+          },
+          "response": []
+        },
+        {
+          "name": "PUT actualizar curso creado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204 (sin contenido)', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Programación Móvil Avanzada\",\n  \"docente\": \"Ing. Ejemplo\",\n  \"activo\": false\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/cursos/{{cursoNuevoId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "GET curso actualizado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Los cambios del PUT se reflejan', () => {",
+                  "  const curso = pm.response.json();",
+                  "  pm.expect(curso.nombre).to.eql('Programación Móvil Avanzada');",
+                  "  pm.expect(curso.activo).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/cursos/{{cursoNuevoId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "PUT curso inexistente (99)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"No existe\",\n  \"docente\": \"Ing. Ejemplo\",\n  \"activo\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/cursos/99"
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE eliminar curso creado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204 (sin contenido)', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/cursos/{{cursoNuevoId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE curso ya eliminado (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Mensaje de curso no encontrado para eliminar', () => {",
+                  "  pm.expect(pm.response.json().mensaje).to.eql('Curso no encontrado para eliminar.');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/cursos/{{cursoNuevoId}}"
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5106" },
+    { "key": "cursoNuevoId", "value": "" }
+  ]
+}

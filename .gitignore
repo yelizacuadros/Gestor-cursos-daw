@@ -1,0 +1,26 @@
+# Salida de compilación .NET (backend)
+[Bb]in/
+[Oo]bj/
+TestResults/
+*.user
+*.suo
+
+# Visual Studio
+.vs/
+
+# Dependencias y salida de compilación Angular (frontend)
+node_modules/
+dist/
+.angular/
+npm-debug.log*
+yarn-error.log*
+
+# IDEs y editores
+.idea/
+*.swp
+*.swo
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
+desktop.ini

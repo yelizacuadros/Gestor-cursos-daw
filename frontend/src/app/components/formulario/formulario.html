@@ -1,0 +1,70 @@
+<div class="d-flex justify-content-end">
+  <button type="button" class="btn btn-primary" (click)="abrir()">Nuevo curso</button>
+</div>
+
+<div *ngIf="abierto()">
+  <div class="modal-backdrop fade show"></div>
+
+  <div
+    class="modal fade show d-block"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="titulo-modal"
+    (click)="cerrar()"
+    (document:keydown.escape)="cerrar()"
+  >
+    <div class="modal-dialog modal-dialog-centered" (click)="$event.stopPropagation()">
+      <div class="modal-content">
+        <form (ngSubmit)="guardar()" novalidate>
+          <div class="modal-header">
+            <h2 id="titulo-modal" class="modal-title h5">Nuevo curso</h2>
+            <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrar()"></button>
+          </div>
+
+          <div class="modal-body">
+            <div class="mb-3">
+              <label for="nombre" class="form-label">Nombre</label>
+              <input
+                id="nombre"
+                name="nombre"
+                type="text"
+                class="form-control"
+                [(ngModel)]="nombre"
+                [class.is-invalid]="nombreInvalido"
+              />
+              <div *ngIf="nombreInvalido" class="invalid-feedback d-block">Campo obligatorio.</div>
+            </div>
+
+            <div class="mb-3">
+              <label for="docente" class="form-label">Docente</label>
+              <input
+                id="docente"
+                name="docente"
+                type="text"
+                class="form-control"
+                [(ngModel)]="docente"
+                [class.is-invalid]="docenteInvalido"
+              />
+              <div *ngIf="docenteInvalido" class="invalid-feedback d-block">Campo obligatorio.</div>
+            </div>
+
+            <div class="mb-0">
+              <label for="estado" class="form-label">Estado</label>
+              <select id="estado" name="estado" class="form-select" [(ngModel)]="activo">
+                <option [ngValue]="true">Activo</option>
+                <option [ngValue]="false">Inactivo</option>
+              </select>
+            </div>
+
+            <div *ngIf="errorEnvio()" class="alert alert-danger mt-3 mb-0">{{ errorEnvio() }}</div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" (click)="cerrar()">Cancelar</button>
+            <button type="submit" class="btn btn-primary" [disabled]="guardando()">Guardar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
